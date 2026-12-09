@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AmiToolkit — MCP Client (Streamable HTTP)</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.6;color:#1a1a1a;background:#fafafa;padding:2rem;max-width:1000px;margin:0 auto}
+h1{color:#2c3e50;border-bottom:3px solid #3498db;padding-bottom:.5rem;margin-bottom:1.5rem}
+h2{color:#2c3e50;margin-top:2rem;margin-bottom:.75rem}
+h3{color:#2980b9;margin-top:1.5rem;margin-bottom:.5rem}
+h3:target{background:#fff3cd;padding:.25rem .5rem;border-radius:4px}
+p{margin:.5rem 0}
+pre{background:#1e1e2e;color:#cdd6f4;padding:1rem;border-radius:6px;overflow-x:auto;font-size:.9rem;margin:.75rem 0}
+code{font-family:'JetBrains Mono','Fira Code','Cascadia Code',Consolas,monospace;font-size:.9em}
+pre code{background:0 0;padding:0}
+p code{background:#e8e8e8;padding:.1em .4em;border-radius:3px}
+.doc-table{border-collapse:collapse;margin:.75rem 0;width:100%;font-size:.9rem}
+.doc-table th,.doc-table td{border:1px solid #d0d0d0;padding:.4rem .6rem;text-align:left}
+.doc-table th{background:#3498db;color:#fff;font-weight:600}
+.doc-table tr:nth-child(even){background:#f0f4f8}
+hr{border:0;border-top:1px solid #d0d0d0;margin:1.5rem 0}
+li{margin:.25rem 0 .25rem 1.5rem}
+a{color:#2980b9;text-decoration:none}
+a:hover{text-decoration:underline}
+.section-nav{margin-bottom:1rem}
+.section-nav a{font-size:.9rem;color:#7f8c8d}
+.section-nav a:hover{color:#2980b9}
+</style>
+</head>
+<body>
+<h1>MCP Client (Streamable HTTP)</h1>
+<nav class="section-nav"><a href="AmiToolkit Reference Guide.html">← Back to AmiToolkit Reference</a></nav>
+<hr>
+<h2>MCP Client (Streamable HTTP)</h2>
+<p>Synchronous and asynchronous MCP client for Streamable HTTP endpoints. The</p>
+<p>client preserves the optional server session ID, supports JSON and SSE</p>
+<p>responses, and follows all pages returned by <code>tools/list</code>. URLs must use</p>
+<p><code>http://</code> or <code>https://</code>; WebSocket, stdio, and authenticated endpoints are not</p>
+<p>supported by this initial version.</p>
+<p>On failure, functions return <code>Null</code> or <code>Nothing</code> as documented and record an</p>
+<p>error retrievable with <code>sfGetMostRecentError</code>.</p>
+<h3 id="sfmcpconnect">sfMCPConnect</h3>
+<p>Creates a local MCP client context. This does not open a persistent network</p>
+<p>connection; call <code>sfMCPInit</code> to perform the protocol handshake.</p>
+<p><strong>Syntax:</strong> <code>sfMCPConnect( url )</code></p>
+<table class="doc-table">
+<tr>
+<th align="left">Arg</th>
+<th align="left">Type</th>
+<th align="left">Description</th>
+</tr>
+<tr>
+<td align="left">url</td>
+<td align="left">string</td>
+<td align="left">MCP Streamable HTTP endpoint</td>
+</tr>
+</table>
+<p><strong>Returns:</strong> float — Local client ID, or <code>Nothing</code> on failure.</p>
+<h3 id="sfmcpinit">sfMCPInit</h3>
+<p>Sends the MCP <code>initialize</code> request and <code>notifications/initialized</code> notification.</p>
+<p><strong>Syntax:</strong> <code>sfMCPInit( id )</code></p>
+<table class="doc-table">
+<tr>
+<th align="left">Arg</th>
+<th align="left">Type</th>
+<th align="left">Description</th>
+</tr>
+<tr>
+<td align="left">id</td>
+<td align="left">float</td>
+<td align="left">Client ID returned by <code>sfMCPConnect</code></td>
+</tr>
+</table>
+<p><strong>Returns:</strong> float <code>1</code> on success, or <code>Null</code> on failure.</p>
+<h3 id="sfmcplist">sfMCPList</h3>
+<p>Returns all tools, including each tool&apos;s <code>inputSchema</code>, as a JSON string.</p>
+<p><strong>Syntax:</strong> <code>sfMCPList( id )</code></p>
+<table class="doc-table">
+<tr>
+<th align="left">Arg</th>
+<th align="left">Type</th>
+<th align="left">Description</th>
+</tr>
+<tr>
+<td align="left">id</td>
+<td align="left">float</td>
+<td align="left">Initialized client ID</td>
+</tr>
+</table>
+<p><strong>Returns:</strong> string — JSON array of tool descriptions, or <code>Null</code> on failure.</p>
+<h3 id="sfmcpcall">sfMCPCall</h3>
+<p>Calls a tool synchronously. Arguments must be a JSON object encoded as a string.</p>
+<p>The result is the complete MCP <code>CallToolResult</code> serialized as JSON.</p>
+<p><strong>Syntax:</strong> <code>sfMCPCall( id, tool_name, arguments_json )</code></p>
+<table class="doc-table">
+<tr>
+<th align="left">Arg</th>
+<th align="left">Type</th>
+<th align="left">Description</th>
+</tr>
+<tr>
+<td align="left">id</td>
+<td align="left">float</td>
+<td align="left">Initialized client ID</td>
+</tr>
+<tr>
+<td align="left">tool_name</td>
+<td align="left">string</td>
+<td align="left">Name of the MCP tool</td>
+</tr>
+<tr>
+<td align="left">arguments_json</td>
+<td align="left">string</td>
+<td align="left">JSON object containing the tool arguments</td>
+</tr>
+</table>
+<p><strong>Returns:</strong> string — JSON tool result, or <code>Null</code> on failure.</p>
+<h3 id="sfmcpclose">sfMCPClose</h3>
+<p>Sends HTTP <code>DELETE</code> to terminate a server session when one was assigned, then</p>
+<p>releases the local client context. It cancels queued requests and</p>
+<p>waits for the currently executing request to finish (up to the HTTP timeout).</p>
+<p><strong>Syntax:</strong> <code>sfMCPClose( id )</code></p>
+<table class="doc-table">
+<tr>
+<th align="left">Arg</th>
+<th align="left">Type</th>
+<th align="left">Description</th>
+</tr>
+<tr>
+<td align="left">id</td>
+<td align="left">float</td>
+<td align="left">Client ID</td>
+</tr>
+</table>
+<p><strong>Returns:</strong> <code>Nothing</code> on success, or <code>Null</code> on failure.</p>
+<p>If a request receives HTTP 404 for an established session, the client initializes</p>
+<p>a new session but does not replay the failed operation. Retry the operation</p>
+<p>explicitly if appropriate.</p>
+<h3>Asynchronous requests</h3>
+<p>The asynchronous functions require a successfully initialized client. The</p>
+<p>worker starts lazily at the first asynchronous request. From then on, synchronous</p>
+<p>and asynchronous network operations for that client share one FIFO queue; a</p>
+<p>synchronous call waits for operations ahead of it. Use a separate client if</p>
+<p>independent sessions should progress without waiting on each other.</p>
+<p>Each client allows at most 256 queued or unconsumed asynchronous requests;</p>
+<p>retrieve results before submitting more.</p>
+<p>#### sfMCPAsyncList</p>
+<p>Queues <code>tools/list</code> (including all result pages) without waiting for the server.</p>
+<p><strong>Syntax:</strong> <code>sfMCPAsyncList( client_id )</code></p>
+<p><strong>Returns:</strong> float — Request ID, or <code>Null</code> if the request could not be queued.</p>
+<p>#### sfMCPAsyncCall</p>
+<p>Queues a tool invocation. <code>arguments_json</code> must be a JSON object string.</p>
+<p><strong>Syntax:</strong> <code>sfMCPAsyncCall( client_id, tool_name, arguments_json )</code></p>
+<p><strong>Returns:</strong> float — Request ID, or <code>Null</code> if the request could not be queued.</p>
+<p>#### sfMCPGetStatus</p>
+<p>Returns the local state of an asynchronous request without performing JSON</p>
+<p>parsing.</p>
+<p><strong>Syntax:</strong> <code>sfMCPGetStatus( client_id, request_id )</code></p>
+<table class="doc-table">
+<tr>
+<th align="left">Value</th>
+<th align="left">Meaning</th>
+</tr>
+<tr>
+<td align="left">0</td>
+<td align="left">Queued</td>
+</tr>
+<tr>
+<td align="left">1</td>
+<td align="left">Running</td>
+</tr>
+<tr>
+<td align="left">2</td>
+<td align="left">Completed; result is available</td>
+</tr>
+<tr>
+<td align="left">-1</td>
+<td align="left">Failed</td>
+</tr>
+</table>
+<p>Returns <code>Null</code> for an invalid or already-consumed request ID.</p>
+<p>#### sfMCPGetResult</p>
+<p>Retrieves and consumes the terminal result. On success, the returned string is</p>
+<p>the JSON array from <code>tools/list</code> or the JSON <code>CallToolResult</code> from <code>tools/call</code>.</p>
+<p>On failure, returns <code>Null</code> and records an error retrievable with</p>
+<p><code>sfGetMostRecentError</code>.</p>
+<p><strong>Syntax:</strong> <code>sfMCPGetResult( client_id, request_id )</code></p>
+<p><strong>Returns:</strong> <code>Nothing</code> while queued/running, a JSON string when completed, or</p>
+<p><code>Null</code> on failure.</p>
+<p>After retrieving a completed result or error, the request ID is no longer valid.</p>
+<p>Unconsumed requests are released when <code>sfMCPClose</code> is called.</p>
+<p><strong>Example:</strong></p>
+<pre><code>
+clientId = sfMCPConnect(&quot;http://127.0.0.1:8000/mcp&quot;);
+
+if (sfMCPInit(clientId)) {
+
+    requestId = sfMCPAsyncCall(clientId, &quot;echo&quot;, &quot;{\&quot;message\&quot;:\&quot;hello\&quot;}&quot;);
+
+    status = 0;
+
+    while (status == 0 OR status == 1) {
+
+        status = sfMCPGetStatus(clientId, requestId);
+
+        Sleep(50);
+
+    }
+
+
+
+    if (status == 2) {
+
+        result = sfMCPGetResult(clientId, requestId);
+
+    } else {
+
+        sfMCPGetResult(clientId, requestId);
+
+        error = sfGetMostRecentError();
+
+    }
+
+}
+
+sfMCPClose(clientId);
+
+</code></pre>
+<p><strong>Example:</strong></p>
+<pre><code>
+id = sfMCPConnect(&quot;http://127.0.0.1:8000/mcp&quot;);
+
+if (sfMCPInit(id)) {
+
+    tools = sfMCPList(id);
+
+    result = sfMCPCall(id, &quot;echo&quot;, &quot;{\&quot;message\&quot;:\&quot;hello\&quot;}&quot;);
+
+}
+
+sfMCPClose(id);
+
+</code></pre>
+<hr>
+</body>
+</html>

@@ -420,6 +420,39 @@ sfFixSpikes(O, H, L, C, amp);
 </table>
 <p><strong>Returns:</strong> matrix — A 2‑D array of floats.</p>
 <hr>
+<h3 id="sfkellycriterion">sfKellyCriterion</h3>
+<p>Returns the optimal fraction of capital to bet given the win probability,</p>
+<p>odds received, and (optionally) the edge adjustment.</p>
+<p><strong>Syntax:</strong> <code>sfKellyCriterion( prob, odds [, edge ] )</code></p>
+<table class="doc-table">
+<tr>
+<th align="left">Arg</th>
+<th align="left">Type</th>
+<th align="left">Description</th>
+</tr>
+<tr>
+<td align="left">prob</td>
+<td align="left">float</td>
+<td align="left">Estimated probability of winning (0 ≤ p ≤ 1)</td>
+</tr>
+<tr>
+<td align="left">odds</td>
+<td align="left">float</td>
+<td align="left">Odds received (<code>b</code> in the standard formula: net profit per unit stake)</td>
+</tr>
+<tr>
+<td align="left">edge</td>
+<td align="left">float</td>
+<td align="left">(optional) Edge adjustment factor. Default: 1.0</td>
+</tr>
+</table>
+<p><strong>Returns:</strong> float — The optimal fraction <code>f* = edge × (p − (1−p)/b)</code>. Returns <code>Null</code> on invalid input.</p>
+<p><strong>Example:</strong></p>
+<pre><code>
+f = sfKellyCriterion( 0.55, 1.0 );  // 10% edge with even odds
+
+</code></pre>
+<hr>
 <h3 id="sfbondquotetostr">sfBondQuoteToStr</h3>
 <p>Converts a floating‑point price to a US Treasury bond‑quote string in</p>
 <p>32nds (with optional 256ths or <code>+</code> for a half‑32nd).</p>
